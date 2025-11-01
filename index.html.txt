@@ -1,0 +1,155 @@
+<!-- index.html - Drone AMC public landing with share & repair request -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Drone AMC — Repairing UAV Electronics</title>
+  <style>
+    /* minimal styles */
+    body {font-family:Inter,system-ui,Arial; margin:0; background:#f6f8fa; color:#111;}
+    header{background:#021a2f;color:#fff;padding:18px 4%;display:flex;justify-content:space-between;align-items:center;}
+    header .brand{font-weight:700;font-size:20px}
+    .container{max-width:1100px;margin:32px auto;padding:0 20px}
+    .hero{background:linear-gradient(90deg,#021a2f 0%, #12324a 100%);color:#fff;padding:48px;border-radius:12px}
+    .hero h1{margin:0 0 12px;font-size:28px}
+    .cta{margin-top:20px}
+    .btn{background:#00bfff;color:#012033;padding:10px 16px;border-radius:999px;border:none;cursor:pointer}
+    .two-col{display:grid;grid-template-columns:1fr 420px;gap:24px;margin-top:28px}
+    .card{background:#fff;padding:18px;border-radius:10px;box-shadow:0 6px 18px rgba(2,26,47,0.06)}
+    input,textarea{width:100%;padding:10px;border:1px solid #e6eef5;border-radius:8px;margin-top:8px}
+    .share{display:flex;gap:8px;flex-wrap:wrap}
+    .small{font-size:13px;color:#617485}
+    footer{margin:40px 0 20px;text-align:center;color:#8899a6}
+    @media(max-width:880px){ .two-col{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Drone AMC</div>
+    <nav style="color:#cfeaf6" aria-label="Main">
+      <a href="#about" style="color:inherit;margin-right:12px;text-decoration:none">About</a>
+      <a href="#product" style="color:inherit;margin-right:12px;text-decoration:none">Product</a>
+      <a href="#contact" style="color:inherit;text-decoration:none">Contact</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero" id="home" aria-label="Hero">
+      <h1>Repairing Reliability. Restoring Flight.</h1>
+      <p class="small">Precision repairs for UAV electronics — built for industrial drones. Reduce downtime, save costs, and keep missions running.</p>
+      <div class="cta">
+        <button class="btn" onclick="document.getElementById('reqName').focus()">Request Repair</button>
+        <button class="btn" onclick="copyShareLink()">Copy Share Link</button>
+      </div>
+      <div style="margin-top:12px" class="share small">Share:
+        <button onclick="shareOn('twitter')" aria-label="Share on Twitter">Twitter</button>
+        <button onclick="shareOn('linkedin')" aria-label="Share on LinkedIn">LinkedIn</button>
+        <button onclick="shareOn('whatsapp')" aria-label="Share on WhatsApp">WhatsApp</button>
+      </div>
+    </section>
+
+    <div class="two-col" style="margin-top:18px">
+      <div>
+        <div class="card" id="about">
+          <h3>About Drone AMC</h3>
+          <p class="small">We specialize in component-level repair of UAV electronics — flight controllers, PCBs, power systems, and sensors — for industrial fleets.</p>
+        </div>
+
+        <div class="card" id="product" style="margin-top:18px">
+          <h3>Repairing UAV Electronics</h3>
+          <p class="small">Submit your repair request below — our system will run automated triage using AI, estimate time & cost, then create a ticket so our team can act fast.</p>
+        </div>
+      </div>
+
+      <aside class="card" id="contact">
+        <h3>Request Repair</h3>
+        <!-- Form posts to /api/repair -->
+        <form id="repairForm">
+          <label class="small">Name</label>
+          <input id="reqName" name="name" required />
+          <label class="small">Company / Industry</label>
+          <input id="reqCompany" name="company" />
+          <label class="small">Drone Model</label>
+          <input id="reqModel" name="model" />
+          <label class="small">Issue description</label>
+          <textarea id="reqDesc" name="description" rows="4" placeholder="Describe the fault, error codes, or attach links to logs (optional)"></textarea>
+          <label class="small">Contact email</label>
+          <input id="reqEmail" name="email" type="email" required />
+          <label class="small">Phone (optional)</label>
+          <input id="reqPhone" name="phone" />
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button type="submit" class="btn">Send Request</button>
+            <button type="button" class="btn" onclick="saveDraft()">Save Draft</button>
+          </div>
+          <p id="formMsg" class="small" style="margin-top:10px"></p>
+        </form>
+      </aside>
+    </div>
+
+    <div style="margin-top:24px" class="card">
+      <h4>How Automation Works</h4>
+      <ol class="small">
+        <li>You submit request → backend logs it and replies with ticket id.</li>
+        <li>AI triage analyzes description and suggests likely causes + ETA & cost.</li>
+        <li>Ticket flows to admin; approvals trigger scheduling and automatic updates (email/SMS).</li>
+      </ol>
+    </div>
+
+    <footer>
+      <p class="small">© 2025 Drone AMC • Repairing UAV Electronics • Vadodara</p>
+    </footer>
+  </main>
+
+  <script>
+    // share helpers
+    function shareOn(channel){
+      const url = encodeURIComponent(window.location.href);
+      const text = encodeURIComponent("Drone AMC — Repairing UAV Electronics");
+      if(channel==='twitter') window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`,'_blank');
+      if(channel==='linkedin') window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`,'_blank');
+      if(channel==='whatsapp') window.open(`https://api.whatsapp.com/send?text=${text}%20${url}`,'_blank');
+    }
+    function copyShareLink(){ navigator.clipboard.writeText(location.href).then(()=>alert("Link copied!")) }
+
+    // submit form
+    document.getElementById('repairForm').addEventListener('submit', async (e)=> {
+      e.preventDefault();
+      const form = new FormData(e.target);
+      const body = Object.fromEntries(form);
+      document.getElementById('formMsg').textContent = "Submitting...";
+      try {
+        const res = await fetch('/api/repair', {
+          method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+        });
+        const j = await res.json();
+        if(res.ok){
+          document.getElementById('formMsg').textContent = `Request created: ${j.ticketId}. Check your email for updates.`;
+          e.target.reset();
+        } else {
+          document.getElementById('formMsg').textContent = j.error || "Submission failed.";
+        }
+      } catch(err){
+        document.getElementById('formMsg').textContent = "Network error — try again.";
+      }
+    });
+
+    function saveDraft(){
+      const data = {
+        name:document.getElementById('reqName').value,
+        email:document.getElementById('reqEmail').value,
+        model:document.getElementById('reqModel').value,
+        description:document.getElementById('reqDesc').value
+      };
+      localStorage.setItem('drone_amc_draft', JSON.stringify(data));
+      alert('Draft saved locally.');
+    }
+
+    // load draft if any
+    window.addEventListener('load', ()=>{
+      const d = localStorage.getItem('drone_amc_draft');
+      if(d){ const obj = JSON.parse(d); document.getElementById('reqName').value = obj.name || ''; document.getElementById('reqEmail').value = obj.email || ''; document.getElementById('reqModel').value = obj.model || ''; document.getElementById('reqDesc').value = obj.description || ''; }
+    });
+  </script>
+</body>
+</html>
